@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 // stronger face, and the sharper the move the stronger the face.
 class EmojiView extends WatchUi.WatchFace {
 
-    const VERSION = "v1.1";
+    const VERSION = "v1.2";
 
     const LATE = 12;   // a reading greys out when this late (minutes)
     const OLD = 20;    // and disappears when this old
@@ -62,7 +62,16 @@ class EmojiView extends WatchUi.WatchFace {
             var s = classify(bg, iobVal);
             if (s >= 0) {
                 var vi = variantFor(bg, s);
-                if (bg[0] == 1) { s = 9; vi = 0; }        // double up: mind blown
+                // Double up: mind blown, but not when bouncing back out of a low.
+                if (bg[0] == 1) {
+                    var fromLow = bg[2] < mLow;
+                    var cnt = (bg.size() - 1) / 2;
+                    if (cnt > 4) { cnt = 4; }
+                    for (var i = 0; i < cnt; i++) {
+                        if (bg[2 + 2 * i] < mLow) { fromLow = true; }
+                    }
+                    if (!fromLow) { s = 9; vi = 0; }
+                }
                 drawEmoji(dc, w, h, s, vi);
                 drawComet(dc, w, h, bg, now, rangeColour(bg[2]));
             }
