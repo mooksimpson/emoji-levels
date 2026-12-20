@@ -24,14 +24,14 @@ jobs:
             echo "Set a CX_PASSWORD secret (Settings > Secrets and variables > Actions) first." >&2
             exit 1
           fi
-          sed -i 's#<property id="iobSource" type="number">0</property>#<property id="iobSource" type="number">1</property>#' resources/settings/properties.xml
           python3 - "$CX_PASSWORD" <<'PY'
-          import sys, re
+          import sys
           pw = sys.argv[1]
           p = "resources/settings/properties.xml"
-          s = open(p).read()
-          s = s.replace('<property id="cxPass" type="string"></property>',
-                        '<property id="cxPass" type="string">%s</property>' % pw)
+          block = ('    <property id="iobSource" type="number">1</property>\n'
+                   '    <property id="cxUser" type="string">admin</property>\n'
+                   '    <property id="cxPass" type="string">%s</property>\n' % pw)
+          s = open(p).read().replace("</properties>", block + "</properties>")
           open(p, "w").write(s)
           PY
       - name: Build the IOB .prg for every device in the manifest

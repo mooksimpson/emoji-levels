@@ -11,9 +11,4 @@
     <!-- Target range, always in mg/dL: 70 = 3.9 mmol/L, 180 = 10.0 mmol/L -->
     <property id="low" type="number">70</property>
     <property id="high" type="number">180</property>
-    <!-- Optional insulin on board via ControlX2. Off in the public release.
-         The personal build turns this on and injects the password from a secret. -->
-    <property id="iobSource" type="number">0</property>
-    <property id="cxUser" type="string">admin</property>
-    <property id="cxPass" type="string"></property>
 </properties>
