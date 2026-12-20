@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 // stronger face, and the sharper the move the stronger the face.
 class EmojiView extends WatchUi.WatchFace {
 
-    const VERSION = "v1.0";
+    const VERSION = "v1.1";
 
     const LATE = 12;   // a reading greys out when this late (minutes)
     const OLD = 20;    // and disappears when this old
@@ -219,6 +219,36 @@ class EmojiView extends WatchUi.WatchFace {
         var right = w * 0.88;
         fitGraph(bg, now);
 
+        // Blue insulin-on-board line. Only the personal IOB build records iobHist,
+        // so in the public build there's no data and nothing is drawn.
+        var hist = Storage.getValue("iobHist");
+        if (hist != null && hist.size() >= 4) {
+            var maxI = 0.5;
+            for (var j = 0; j + 1 < hist.size(); j += 2) {
+                if (now - hist[j] <= 3600 && hist[j + 1] > maxI) {
+                    maxI = hist[j + 1];
+                }
+            }
+            var ix = [];
+            var iy = [];
+            var hn = hist.size() / 2;
+            for (var k = hn - 1; k >= 0; k--) {
+                var iago = now - hist[k * 2];
+                if (iago < 0) { iago = 0; }
+                if (iago > 3600) { continue; }
+                ix.add(right - (right - left) * iago / 3600.0);
+                iy.add(bottom - (bottom - top) * hist[k * 2 + 1] / maxI);
+            }
+            if (ix.size() >= 2) {
+                dc.setColor(BLUE, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(3);
+                for (var i = 0; i + 1 < ix.size(); i++) {
+                    dc.drawLine(ix[i], iy[i], ix[i + 1], iy[i + 1]);
+                }
+                dc.setPenWidth(1);
+            }
+        }
+
         var xs = [];
         var ys = [];
         var n = (bg.size() - 1) / 2;
@@ -358,7 +388,7 @@ class EmojiView extends WatchUi.WatchFace {
                 msg = msg + "   IOB " + iob[0].format("%.2f");
             }
         }
-        text(dc, w / 2, y, msg, h * 0.08, w * 0.7, GREY);
+        textEmph(dc, w / 2, y, msg, h * 0.08, w * 0.7);
     }
 
     function drawBody(dc, w, h) {
@@ -376,13 +406,13 @@ class EmojiView extends WatchUi.WatchFace {
         dc.fillCircle(x - r * 0.9, y - r * 0.5, r);
         dc.fillCircle(x + r * 0.9, y - r * 0.5, r);
         dc.fillPolygon([[x - r * 1.85, y], [x + r * 1.85, y], [x, y + r * 2.1]]);
-        text(dc, w * 0.4, y, hr == null ? "--" : hr.toString(), h * 0.09, w * 0.14, Graphics.COLOR_WHITE);
+        textEmph(dc, w * 0.4, y, hr == null ? "--" : hr.toString(), h * 0.09, w * 0.14);
 
         x = w * 0.57;
         dc.setColor(GREEN, Graphics.COLOR_TRANSPARENT);
         dc.fillEllipse(x - r, y + r * 0.6, r * 0.75, r * 1.4);
         dc.fillEllipse(x + r, y - r * 0.6, r * 0.75, r * 1.4);
-        text(dc, w * 0.72, y, steps == null ? "--" : steps.toString(), h * 0.09, w * 0.2, Graphics.COLOR_WHITE);
+        textEmph(dc, w * 0.72, y, steps == null ? "--" : steps.toString(), h * 0.09, w * 0.2);
     }
 
     function drawArrow(dc, cx, cy, r, trend) {
@@ -411,6 +441,22 @@ class EmojiView extends WatchUi.WatchFace {
     }
 
     // ---- helpers (shared shape with Larva Glucose) ----
+
+    // Thicker white text with a black outline, for readability over the emoji.
+    function textEmph(dc, x, y, label, maxHeight, maxWidth) {
+        var f = pickFont(dc, label, maxHeight, maxWidth);
+        var a = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        for (var ox = -2; ox <= 2; ox += 2) {
+            for (var oy = -2; oy <= 2; oy += 2) {
+                dc.drawText(x + ox, y + oy, f, label, a);
+            }
+        }
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x - 1, y, f, label, a);
+        dc.drawText(x + 1, y, f, label, a);
+        dc.drawText(x, y, f, label, a);
+    }
 
     function text(dc, x, y, label, maxHeight, maxWidth, colour) {
         dc.setColor(colour, Graphics.COLOR_TRANSPARENT);

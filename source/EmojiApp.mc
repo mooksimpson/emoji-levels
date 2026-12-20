@@ -47,6 +47,7 @@ class EmojiApp extends Application.AppBase {
         Storage.setValue("cxAuth", "Basic " + StringUtil.encodeBase64(login));
         if (Properties.getValue("iobSource") != 1) {
             Storage.deleteValue("iob");
+            Storage.deleteValue("iobHist");
         }
     }
 
@@ -68,6 +69,18 @@ class EmojiApp extends Application.AppBase {
         }
         if (data["iob"] != null) {
             Storage.setValue("iob", data["iob"]);
+            var nowS = Time.now().value();
+            var hist = Storage.getValue("iobHist");
+            var merged = [nowS, data["iob"][0]];
+            if (hist != null) {
+                for (var i = 0; i + 1 < hist.size(); i += 2) {
+                    if (nowS - hist[i] <= 10800) {   // keep last 3 hours
+                        merged.add(hist[i]);
+                        merged.add(hist[i + 1]);
+                    }
+                }
+            }
+            Storage.setValue("iobHist", merged);
         }
         if (data["dexAcct"] != null) {
             Storage.setValue("dexAcct", data["dexAcct"]);
