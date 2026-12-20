@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['ready/**', '**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the .prg for every device in the manifest
+        run: |
+          mkdir -p build
+          # This public image holds Garmin's Connect IQ SDK and device files.
+          docker run --rm -i -v "$GITHUB_WORKSPACE:/app" -w /app \
+            --entrypoint /bin/bash ghcr.io/matco/connectiq-tester:latest -s <<'SCRIPT'
+          set -uo pipefail
+          openssl genrsa -out /tmp/key.pem 4096 >/dev/null 2>&1
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in /tmp/key.pem -out /tmp/key.der -nocrypt
+          failed=0
+          for dev in $(grep -o 'product id="[^"]*"' manifest.xml | cut -d'"' -f2); do
+            echo "=== Emoji Levels for $dev ==="
+            /connectiq/bin/monkeyc -f monkey.jungle -d "$dev" -r -w \
+              -o "build/EmojiLevels-$dev.prg" -y /tmp/key.der || failed=1
+          done
+          ls -l build
+          exit $failed
+          SCRIPT
+      - name: Commit the built files to the ready folder
+        run: |
+          mkdir -p ready && cp build/*.prg ready/
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add ready
+          git diff --cached --quiet || { git commit -m "Build: update ready/ watch files"; git push; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emoji-levels-prg
+          path: build/*.prg

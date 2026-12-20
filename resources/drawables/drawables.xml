@@ -1,0 +1,23 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png"/>
+    <bitmap id="chill0" filename="emoji/chill0.png"/>
+    <bitmap id="chill1" filename="emoji/chill1.png"/>
+    <bitmap id="cool0" filename="emoji/cool0.png"/>
+    <bitmap id="cool1" filename="emoji/cool1.png"/>
+    <bitmap id="excited0" filename="emoji/excited0.png"/>
+    <bitmap id="excited1" filename="emoji/excited1.png"/>
+    <bitmap id="proud0" filename="emoji/proud0.png"/>
+    <bitmap id="proud1" filename="emoji/proud1.png"/>
+    <bitmap id="worried0" filename="emoji/worried0.png"/>
+    <bitmap id="worried1" filename="emoji/worried1.png"/>
+    <bitmap id="scared0" filename="emoji/scared0.png"/>
+    <bitmap id="scared1" filename="emoji/scared1.png"/>
+    <bitmap id="anxious0" filename="emoji/anxious0.png"/>
+    <bitmap id="anxious1" filename="emoji/anxious1.png"/>
+    <bitmap id="sick0" filename="emoji/sick0.png"/>
+    <bitmap id="sick1" filename="emoji/sick1.png"/>
+    <bitmap id="relieved0" filename="emoji/relieved0.png"/>
+    <bitmap id="relieved1" filename="emoji/relieved1.png"/>
+    <bitmap id="shocked0" filename="emoji/shocked0.png"/>
+    <bitmap id="shocked1" filename="emoji/shocked1.png"/>
+</drawables>

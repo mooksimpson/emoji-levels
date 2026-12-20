@@ -1,0 +1,12 @@
+<strings>
+    <string id="AppName">Emoji Levels</string>
+    <string id="BgSource">Glucose source</string>
+    <string id="BgXdrip">xDrip+ (on this phone)</string>
+    <string id="BgDexcom">Dexcom Share</string>
+    <string id="DexUser">Dexcom username</string>
+    <string id="DexPass">Dexcom password</string>
+    <string id="DexUs">Dexcom account is US</string>
+    <string id="Mmol">Show mmol/L</string>
+    <string id="Low">Low line (mg/dL, 70 = 3.9 mmol/L)</string>
+    <string id="High">High line (mg/dL, 180 = 10.0 mmol/L)</string>
+</strings>

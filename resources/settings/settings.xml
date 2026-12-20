@@ -1,0 +1,14 @@
+<settings>
+    <setting propertyKey="@Properties.bgSource" title="@Strings.BgSource">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BgXdrip</listEntry>
+            <listEntry value="1">@Strings.BgDexcom</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.dexUser" title="@Strings.DexUser"><settingConfig type="alphaNumeric"/></setting>
+    <setting propertyKey="@Properties.dexPass" title="@Strings.DexPass"><settingConfig type="password"/></setting>
+    <setting propertyKey="@Properties.dexUs" title="@Strings.DexUs"><settingConfig type="boolean"/></setting>
+    <setting propertyKey="@Properties.mmol" title="@Strings.Mmol"><settingConfig type="boolean"/></setting>
+    <setting propertyKey="@Properties.low" title="@Strings.Low"><settingConfig type="numeric" min="54" max="110"/></setting>
+    <setting propertyKey="@Properties.high" title="@Strings.High"><settingConfig type="numeric" min="120" max="300"/></setting>
+</settings>
