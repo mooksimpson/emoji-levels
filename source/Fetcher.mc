@@ -5,7 +5,7 @@ using Toybox.Communications;
 using Toybox.Lang;
 using Toybox.System;
 
-// Runs in the background: fetches glucose, then hands it back.
+// Runs in the background: glucose first, then IOB, then hands both back.
 (:background)
 class Fetcher extends System.ServiceDelegate {
 
@@ -42,7 +42,7 @@ class Fetcher extends System.ServiceDelegate {
         } else {
             mOut["bgErr"] = code == 200 ? "NO READINGS" : code;
         }
-        Background.exit(mOut);
+        fetchIob();
     }
 
     // ---- Dexcom Share: account id, then session id, then readings ----
@@ -52,14 +52,14 @@ class Fetcher extends System.ServiceDelegate {
         var pass = Properties.getValue("dexPass");
         if (user == null || user.length() == 0 || pass == null || pass.length() == 0) {
             mOut["bgErr"] = "NO DEXCOM LOGIN";
-            Background.exit(mOut);
+            fetchIob();
             return;
         }
         // Dexcom locks accounts after repeated bad passwords, so give up after 3.
         var fails = Storage.getValue("dexFails");
         if (fails != null && fails >= 3) {
             mOut["bgErr"] = "DEXCOM LOGIN BAD";
-            Background.exit(mOut);
+            fetchIob();
             return;
         }
         mAcct = Storage.getValue("dexAcct");
@@ -121,7 +121,7 @@ class Fetcher extends System.ServiceDelegate {
             if (code == 200 || code >= 400) {
                 mOut["dexRejected"] = true;
             }
-            Background.exit(mOut);
+            fetchIob();
             return;
         }
         if (mStep.equals("account")) {
@@ -158,7 +158,7 @@ class Fetcher extends System.ServiceDelegate {
         } else {
             mOut["bgErr"] = code;
         }
-        Background.exit(mOut);
+        fetchIob();
     }
 
     // ---- Both sources end up as [trend, t0, v0, t1, v1, ...], newest first ----
@@ -209,5 +209,31 @@ class Fetcher extends System.ServiceDelegate {
             }
         }
         return raw instanceof Lang.Number && raw >= 1 && raw <= 7 ? raw : 0;
+    }
+
+    // ---- Insulin on board, read only, from ControlX2 ----
+
+    function fetchIob() {
+        if (Properties.getValue("iobSource") != 1) {
+            Background.exit(mOut);
+            return;
+        }
+        Communications.makeWebRequest(
+            "http://127.0.0.1:18282/api/pump/current",
+            null,
+            {
+                :method => Communications.HTTP_REQUEST_METHOD_GET,
+                :headers => { "Authorization" => Storage.getValue("cxAuth") },
+                :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
+            },
+            method(:onIob));
+    }
+
+    function onIob(code, data) {
+        if (code == 200 && data instanceof Lang.Dictionary
+                && data["iobUnits"] != null && data["lastMessageTime"] != null) {
+            mOut["iob"] = [data["iobUnits"].toFloat(), data["lastMessageTime"]];
+        }
+        Background.exit(mOut);
     }
 }

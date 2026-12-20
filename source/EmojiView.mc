@@ -7,6 +7,7 @@ using Toybox.Lang;
 using Toybox.Math;
 using Toybox.System;
 using Toybox.Time;
+using Toybox.Time.Gregorian;
 using Toybox.WatchUi;
 
 // A real emoji behind a dotted one-hour comet. The face is chosen from the
@@ -50,7 +51,15 @@ class EmojiView extends WatchUi.WatchFace {
         var fresh = age != null && age < OLD;
 
         if (bg != null && fresh) {
-            var s = classify(bg, 0.0);
+            var iobVal = 0.0;
+            var iobRaw = Storage.getValue("iob");
+            if (iobRaw != null) {
+                var iobAge = minutesSince(isoToSeconds(iobRaw[1]), now);
+                if (iobAge != null && iobAge < OLD) {
+                    iobVal = iobRaw[0];
+                }
+            }
+            var s = classify(bg, iobVal);
             if (s >= 0) {
                 var vi = variantFor(bg, s);
                 if (bg[0] == 1) { s = 9; vi = 0; }        // double up: mind blown
@@ -340,7 +349,16 @@ class EmojiView extends WatchUi.WatchFace {
 
     function drawDetails(dc, w, h, bg, age, now) {
         var y = h * 0.345;
-        text(dc, w / 2, y, deltaText(bg) + "  " + age + "m", h * 0.08, w * 0.7, GREY);
+        var withIob = Properties.getValue("iobSource") == 1;
+        var msg = deltaText(bg) + "  " + age + "m";
+        if (withIob) {
+            var iob = Storage.getValue("iob");
+            var iobAge = iob == null ? null : minutesSince(isoToSeconds(iob[1]), now);
+            if (iobAge != null && iobAge < OLD) {
+                msg = msg + "   IOB " + iob[0].format("%.2f");
+            }
+        }
+        text(dc, w / 2, y, msg, h * 0.08, w * 0.7, GREY);
     }
 
     function drawBody(dc, w, h) {
@@ -487,6 +505,19 @@ class EmojiView extends WatchUi.WatchFace {
         return seconds > now ? 0 : (now - seconds) / 60;
     }
 
+    function isoToSeconds(s) {
+        if (s == null || s.length() < 19) {
+            return null;
+        }
+        return Gregorian.moment({
+            :year => s.substring(0, 4).toNumber(),
+            :month => s.substring(5, 7).toNumber(),
+            :day => s.substring(8, 10).toNumber(),
+            :hour => s.substring(11, 13).toNumber(),
+            :minute => s.substring(14, 16).toNumber(),
+            :second => s.substring(17, 19).toNumber()
+        }).value();
+    }
 
     function problemText(age) {
         var err = Storage.getValue("bgErr");

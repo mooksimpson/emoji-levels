@@ -1,0 +1,57 @@
+name: Build (personal, IOB on)
+
+# Hidden personal build: turns on ControlX2 insulin-on-board and bakes the API
+# password from the CX_PASSWORD repo secret. Run it by hand from the Actions tab.
+# The result is uploaded as a downloadable artifact only; it is NOT committed to
+# ready/, so the public release stays IOB-free and the password never enters the repo.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-iob:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Turn IOB on and inject the ControlX2 password
+        env:
+          CX_PASSWORD: ${{ secrets.CX_PASSWORD }}
+        run: |
+          if [ -z "$CX_PASSWORD" ]; then
+            echo "Set a CX_PASSWORD secret (Settings > Secrets and variables > Actions) first." >&2
+            exit 1
+          fi
+          sed -i 's#<property id="iobSource" type="number">0</property>#<property id="iobSource" type="number">1</property>#' resources/settings/properties.xml
+          python3 - "$CX_PASSWORD" <<'PY'
+          import sys, re
+          pw = sys.argv[1]
+          p = "resources/settings/properties.xml"
+          s = open(p).read()
+          s = s.replace('<property id="cxPass" type="string"></property>',
+                        '<property id="cxPass" type="string">%s</property>' % pw)
+          open(p, "w").write(s)
+          PY
+      - name: Build the IOB .prg for every device in the manifest
+        run: |
+          mkdir -p build
+          docker run --rm -i -v "$GITHUB_WORKSPACE:/app" -w /app \
+            --entrypoint /bin/bash ghcr.io/matco/connectiq-tester:latest -s <<'SCRIPT'
+          set -uo pipefail
+          openssl genrsa -out /tmp/key.pem 4096 >/dev/null 2>&1
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in /tmp/key.pem -out /tmp/key.der -nocrypt
+          failed=0
+          for dev in $(grep -o 'product id="[^"]*"' manifest.xml | cut -d'"' -f2); do
+            echo "=== Emoji Levels (IOB) for $dev ==="
+            /connectiq/bin/monkeyc -f monkey.jungle -d "$dev" -r -w \
+              -o "build/EmojiLevels-IOB-$dev.prg" -y /tmp/key.der || failed=1
+          done
+          ls -l build
+          exit $failed
+          SCRIPT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emoji-levels-iob-prg
+          path: build/*.prg

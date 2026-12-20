@@ -2,6 +2,7 @@ using Toybox.Application;
 using Toybox.Application.Properties;
 using Toybox.Application.Storage;
 using Toybox.Background;
+using Toybox.StringUtil;
 using Toybox.Time;
 using Toybox.WatchUi;
 
@@ -42,6 +43,11 @@ class EmojiApp extends Application.AppBase {
             Storage.deleteValue("dexSid");
             Storage.setValue("dexFails", 0);
         }
+        var login = setting("cxUser") + ":" + setting("cxPass");
+        Storage.setValue("cxAuth", "Basic " + StringUtil.encodeBase64(login));
+        if (Properties.getValue("iobSource") != 1) {
+            Storage.deleteValue("iob");
+        }
     }
 
     // A blank text setting can come back as null.
@@ -59,6 +65,9 @@ class EmojiApp extends Application.AppBase {
             Storage.deleteValue("bgErr");
         } else if (data["bgErr"] != null) {
             Storage.setValue("bgErr", data["bgErr"]);
+        }
+        if (data["iob"] != null) {
+            Storage.setValue("iob", data["iob"]);
         }
         if (data["dexAcct"] != null) {
             Storage.setValue("dexAcct", data["dexAcct"]);
