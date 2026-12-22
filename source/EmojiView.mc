@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 // stronger face, and the sharper the move the stronger the face.
 class EmojiView extends WatchUi.WatchFace {
 
-    const VERSION = "v1.3";
+    const VERSION = "v1.4";
 
     const LATE = 12;   // a reading greys out when this late (minutes)
     const OLD = 20;    // and disappears when this old
@@ -347,8 +347,11 @@ class EmojiView extends WatchUi.WatchFace {
     // ---- numbers ----
 
     function drawDate(dc, w, h) {
-        var d = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
-        text(dc, w / 2, h * 0.155, d.day_of_week + " " + d.day.format("%d") + " " + d.month, h * 0.06, w * 0.62, GREY);
+        var d = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        var label = d.day.format("%d") + "/" + d.month.format("%d");
+        dc.setColor(GREY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w * 0.60, h * 0.11, pickFont(dc, label, h * 0.05, w * 0.3), label,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function drawBattery(dc, w, h) {
